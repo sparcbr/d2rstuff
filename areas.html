@@ -13,16 +13,16 @@
     --text-main: #e0e0e0;
     --text-dim: #b0b0b0;
     --gold: #d4af37;
-    --green-ccw: #00c853;
-    --blue-cw: #2979ff;
+    --yellow-left: #ffd600; /* Maxroll Left */
+    --green-right: #00c853; /* Maxroll Right */
+    --blue-straight: #2979ff; /* Maxroll Straight */
     --red-fixed: #ff5252;
-    --yellow-rand: #ffd600;
     --border: #333;
   }
 
-  body { 
-    font-family: 'Inter', system-ui, -apple-system, sans-serif; 
-    padding: 20px; 
+  body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    padding: 20px;
     background-color: var(--bg-dark);
     color: var(--text-main);
     line-height: 1.6;
@@ -85,25 +85,25 @@
     margin-left: 10px;
   }
 
-  table { 
-    border-collapse: separate; 
+  table {
+    border-collapse: separate;
     border-spacing: 0;
-    width: 100%; 
-    margin-top: 15px; 
+    width: 100%;
+    margin-top: 15px;
     background: var(--card-bg);
     border-radius: 8px;
     overflow: hidden;
     border: 1px solid var(--border);
   }
 
-  th, td { 
-    border-bottom: 1px solid var(--border); 
-    padding: 12px 15px; 
+  th, td {
+    border-bottom: 1px solid var(--border);
+    padding: 12px 15px;
     text-align: left;
   }
 
-  th { 
-    background: #252525; 
+  th {
+    background: #252525;
     color: var(--gold);
     text-transform: uppercase;
     font-size: 0.8rem;
@@ -121,10 +121,11 @@
     text-transform: uppercase;
   }
 
-  .badge-left { background: rgba(0, 200, 83, 0.2); color: var(--green-ccw); border: 1px solid var(--green-ccw); }
-  .badge-right { background: rgba(41, 121, 255, 0.2); color: var(--blue-cw); border: 1px solid var(--blue-cw); }
-  .badge-fixed { background: rgba(255, 82, 82, 0.2); color: var(--red-fixed); border: 1px solid var(--red-fixed); }
-  .badge-random { background: rgba(255, 214, 0, 0.2); color: var(--yellow-rand); border: 1px solid var(--yellow-rand); }
+  .badge-left { background: rgba(255, 214, 0, 0.15); color: var(--yellow-left); border: 1px solid var(--yellow-left); }
+  .badge-right { background: rgba(0, 200, 83, 0.15); color: var(--green-right); border: 1px solid var(--green-right); }
+  .badge-straight { background: rgba(41, 121, 255, 0.15); color: var(--blue-straight); border: 1px solid var(--blue-straight); }
+  .badge-fixed { background: rgba(255, 82, 82, 0.15); color: var(--red-fixed); border: 1px solid var(--red-fixed); }
+  .badge-random { background: rgba(180, 180, 180, 0.15); color: #ccc; border: 1px solid #777; }
 </style>
 </head>
 <body>
@@ -1218,10 +1219,10 @@ function renderTable() {
     if (hide) {
       const type = (row.mapType || "").trim().toLowerCase();
       if (
-        type === "fixed" || 
-        type === "random" || 
-        type.includes("big") || 
-        type.includes("rectangle") || 
+        type === "fixed" ||
+        type === "random" ||
+        type.includes("big") ||
+        type.includes("rectangle") ||
         type.includes("square")
       ) {
         return false;
@@ -1255,7 +1256,7 @@ function renderTable() {
     } else if (type === "random") {
       mid = '<span class="badge badge-random">Random</span>';
     } else if (type === "straight") {
-      mid = '<span class="badge" style="border:1px solid #777">Straight</span>';
+      mid = '<span class="badge badge-straight">Straight</span>';
     } else {
       mid = r.mapType || "";
     }
