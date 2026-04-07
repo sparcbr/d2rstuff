@@ -113,12 +113,22 @@
   tr:hover { background: #252525; }
   tr:last-child td { border-bottom: none; }
 
+  /* Ajuste de larguras das colunas */
+  #mapTable th:nth-child(1), #mapTable td:nth-child(1) { width: 60px; text-align: center; }
+  #mapTable th:nth-child(2), #mapTable td:nth-child(2) { width: 220px; }
+  #mapTable th:nth-child(3), #mapTable td:nth-child(3) { width: 110px; text-align: center; }
+  #mapTable th:nth-child(4), #mapTable td:nth-child(4) { width: 130px; text-align: center; }
+  #mapTable th:nth-child(5), #mapTable td:nth-child(5) { width: 110px; text-align: center; }
+  #mapTable th:nth-child(6), #mapTable td:nth-child(6) { width: auto; }
+
   .badge {
     padding: 4px 8px;
     border-radius: 4px;
     font-size: 0.75rem;
     font-weight: bold;
     text-transform: uppercase;
+    display: inline-block;
+    white-space: nowrap;
   }
 
   .badge-left { background: rgba(255, 214, 0, 0.15); color: var(--yellow-left); border: 1px solid var(--yellow-left); }
@@ -1258,7 +1268,14 @@ function renderTable() {
     } else if (type === "straight") {
       mid = '<span class="badge badge-straight">Straight</span>';
     } else {
-      mid = r.mapType || "";
+      // Se já temos uma direção (Left/Right), evitamos repetir o texto no meio se for apenas o nome da direção
+      const mt = (r.mapType || "").trim().toLowerCase();
+      if ((dir === "ccw" && (mt.includes("counter") || mt.includes("anti"))) ||
+          (dir === "cw" && mt.includes("clockwise"))) {
+        mid = "";
+      } else {
+        mid = r.mapType || "";
+      }
     }
 
     tbody.append(`
