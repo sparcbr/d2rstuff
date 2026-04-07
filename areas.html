@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>D2R Map Helper</title>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<style>
+  :root {
+    --bg-dark: #121212;
+    --card-bg: #1e1e1e;
+    --text-main: #e0e0e0;
+    --text-dim: #b0b0b0;
+    --gold: #d4af37;
+    --green-ccw: #00c853;
+    --blue-cw: #2979ff;
+    --red-fixed: #ff5252;
+    --yellow-rand: #ffd600;
+    --border: #333;
+  }
+
+  body { 
+    font-family: 'Inter', system-ui, -apple-system, sans-serif; 
+    padding: 20px; 
+    background-color: var(--bg-dark);
+    color: var(--text-main);
+    line-height: 1.6;
+  }
+
+  h2 { color: var(--gold); border-bottom: 2px solid var(--gold); padding-bottom: 10px; }
+
+  .container {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+  }
+
+  .container > div {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    width: 200px; /* Tamanho fixo para os cards de imagem */
+    text-align: center;
+    transition: transform 0.2s;
+  }
+
+  .container > div:hover {
+    transform: translateY(-5px);
+    border-color: var(--gold);
+  }
+
+  img {
+    width: 100%;
+    max-width: 150px; /* Reduzido conforme pedido */
+    height: auto;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+
+  figcaption {
+    font-size: 0.85rem;
+    color: var(--text-dim);
+    font-weight: bold;
+  }
+
+  label {
+    display: inline-block;
+    background: var(--card-bg);
+    padding: 8px 15px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    margin-bottom: 20px;
+  }
+
+  select, input[type="text"] {
+    background: #2a2a2a;
+    color: white;
+    border: 1px solid var(--border);
+    padding: 5px 10px;
+    border-radius: 4px;
+    margin-left: 10px;
+  }
+
+  table { 
+    border-collapse: separate; 
+    border-spacing: 0;
+    width: 100%; 
+    margin-top: 15px; 
+    background: var(--card-bg);
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  th, td { 
+    border-bottom: 1px solid var(--border); 
+    padding: 12px 15px; 
+    text-align: left;
+  }
+
+  th { 
+    background: #252525; 
+    color: var(--gold);
+    text-transform: uppercase;
+    font-size: 0.8rem;
+    letter-spacing: 1px;
+  }
+
+  tr:hover { background: #252525; }
+  tr:last-child td { border-bottom: none; }
+
+  .badge {
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: bold;
+    text-transform: uppercase;
+  }
+
+  .badge-left { background: rgba(0, 200, 83, 0.2); color: var(--green-ccw); border: 1px solid var(--green-ccw); }
+  .badge-right { background: rgba(41, 121, 255, 0.2); color: var(--blue-cw); border: 1px solid var(--blue-cw); }
+  .badge-fixed { background: rgba(255, 82, 82, 0.2); color: var(--red-fixed); border: 1px solid var(--red-fixed); }
+  .badge-random { background: rgba(255, 214, 0, 0.2); color: var(--yellow-rand); border: 1px solid var(--yellow-rand); }
+</style>
+</head>
+<body>
+
+<h2>D2R Map Helper</h2>
+
+<div class="container">
+  <div>
+    <figure>
+      <img src="https://assets.maxroll.gg/wordpress/d2_map_1_final.jpg">
+      <figcaption>North-West Entrance</figcaption>
+    </figure>
+  </div>
+
+  <div>
+    <figure>
+      <img src="https://assets.maxroll.gg/wordpress/d2_map_layout_2_final.jpg">
+      <figcaption>North-East Entrance</figcaption>
+    </figure>
+  </div>
+
+  <div>
+    <figure>
+      <img src="https://assets.maxroll.gg/wordpress/d2_map_layout_3_final.jpg">
+      <figcaption>South-East Entrance</figcaption>
+    </figure>
+  </div>
+
+  <div>
+    <figure>
+      <img src="https://assets.maxroll.gg/wordpress/d2_map_layout_4_final.jpg">
+      <figcaption>South-West Entrance</figcaption>
+    </figure>
+  </div>
+</div>
+
+<p style="text-align: center; font-size: 0.8rem; color: var(--text-dim); margin-top: -15px; margin-bottom: 30px;">
+  Images & concepts courtesy of <a href="https://maxroll.gg/d2/resources/map-reading" target="_blank" style="color: var(--gold); text-decoration: none;">Maxroll.gg - Map Reading Guide</a>
+</p>
+
+<div class="controls">
+  <label>Act:
+    <select id="actFilter">
+      <option value="">All</option>
+      <option value="1">Act 1</option>
+      <option value="2">Act 2</option>
+      <option value="3">Act 3</option>
+      <option value="4">Act 4</option>
+      <option value="5">Act 5</option>
+    </select>
+  </label>
+
+  <label style="margin-left:10px;">
+    Search Area:
+    <input type="text" id="searchFilter" placeholder="Ex: Catacombs...">
+  </label>
+
+  <label style="margin-left:10px;">
+    <input type="checkbox" id="hideFixedRandom">
+    Hide Fixed/Random/Large
+  </label>
+</div>
+
+<table id="mapTable">
+  <thead>
+	<tr>
+	  <th>Act</th>
+	  <th>Area</th>
+	  <th>Left ↺</th>
+	  <th>Other</th>
+	  <th>Right ↻</th>
+	  <th>Notes</th>
+	</tr>
+  </thead>
+  <tbody></tbody>
+</table>
+
+<script>
+
+// 👇 COLE SEU JSON AQUI
+const allData = [
+  {
+	"Act": "1",
+	"Area": "Rogue Encampment",
+	"mapType": "Alternating Fixed",
+	"notes": "Town (Can generate 4 different ways)"
+  },
+  {
+	"Act": "1",
+	"Area": "Blood Moor",
+	"mapType": "Big Rectangle",
+	"notes": ""
+  },
+  {
+	"Act": "1",
+	"Area": "Den of Evil",
+	"mapType": "Fixed Enough",
+	"notes": ""
+  },
+  {
+	"Act": "1",
+	"Area": "Cold Plains",
+	"mapType": "Big Square",
+	"notes": ""
+  },
+  {
+	"Act": "1",
+	"Area": "Cave L1",
+	"mapType": "Counter-Clockwise",
+	"notes": ""
+  },
+  {
+	"Act": "1",
+	"Area": "Cave L2",
+	"mapType": "Fixed",
+	"notes": ""
+  },
+  {
+	"Act": "1",
+	"Area": "Burial Ground",
+	"mapType": "Fixed",
+	"notes": ""
+  },
+  {
+	"Act": "1",
+	"Area": "Mausoleum",
+	"mapType": "Counter-Clockwise",
+	"notes": ""
+  },
+  {
+	"Act": "1",
+	"Area": "Crypt",
+	"mapType": "Counter-Clockwise",
+	"notes": ""
+  },
+  {
+	"Act": "1",
+	"Area": "Stony Field",
+	"mapType": "Big Square",
+	"notes": ""
+  },
+  {
+	"Act": "1",
+	"Area": "Tristram",
+	"mapType": "Fixed",
+	"notes": ""
+  },
+  {
+	"Act": "1",
+	"Area": "Cow Level",
+	"mapType": "Big Square",
+	"notes": ""
+  },
+  {
+	"Act": "1",
+	"Area": "Underground Passage L1",
+	"mapType": "Straight",
+	"notes": "Exit to Dark Wood"
+  },
+  {
+	"Act": "1",
+	"Area": "Underground Passage L1",
+	"mapType": "Counter-Clockwise",
+	"notes": "Exit to L2"
+  },
+  {
+	"Act": "1",
+	"Area": "Underground Passage L2",
+	"mapType": "Fixed",
+	"notes": ""
+  },
+  {
+	"Act": "1",
+	"Area": "Dark Wood",
+	"mapType": "Big Square",
+	"notes": ""
+  },
+  {
+	"Act": "1",
+	"Area": "Black Marsh",
+	"mapType": "Big Square",
+	"notes": ""
+  },
+  {
+	"Act": "1",
+	"Area": "Hole L1",
+	"mapType": "Counter-Clockwise",
+	"notes": ""
+  },
+  {
+	"Act": "1",
+	"Area": "Hole L2",
+	"mapType": "Fixed",
+	"notes": ""
+  },
+  {
+	"Act": "1",
+	"Area": "Forgotten Tower",
+	"mapType": "Fixed",
+	"notes": ""
+  },
+  {
+	"Act": "1",
+	"Area": "Tower Cellar L1",
+	"mapType": "Counter-Clockwise",
+	"notes": ""
+  },
+  {
+	"Act": "1",
+	"Area": "Tower Cellar L2",
+	"mapType": "Counter-Clockwise",
+	"notes": ""
+  },
+  {
+	"Act": "1",
+	"Area": "Tower Cellar L3",
+	"mapType": "Counter-Clockwise",
+	"notes": ""
+  },
+  {
+	"Act": "1",
+	"Area": "Tower Cellar L4",
+	"mapType": "Counter-Clockwise",
+	"notes": ""
+  },
+  {
+	"Act": "1",
+	"Area": "Tower Cellar L5",
+	"mapType": "Alternating Fixed",
+	"notes": ""
+  },
+  {
+	"Act": "1",
+	"Area": "Tamoe Highlands",
+	"mapType": "Big Square",
+	"notes": ""
+  },
+  {
+	"Act": "1",
+	"Area": "Pit L1",
+	"mapType": "Counter-Clockwise",
+	"notes": ""
+  },
+  {
+	"Act": "1",
+	"Area": "Pit L2",
+	"mapType": "Fixed",
+	"notes": ""
+  },
+  {
+	"Act": "1",
+	"Area": "Monastery Gate",
+	"mapType": "Fixed",
+	"notes": ""
+  },
+  {
+	"Act": "1",
+	"Area": "Outer Cloister",
+	"mapType": "Alternating Fixed",
+	"notes": ""
+  },
+  {
+	"Act": "1",
+	"Area": "Barracks",
+	"mapType": "Counter-Clockwise",
+	"notes": "to Smith, or Jail L1"
+  },
+  {
+	"Act": "1",
+	"Area": "Barracks",
+	"mapType": "Straight",
+	"notes": "to Smith, or Jail L1"
+  },
+  {
+	"Act": "1",
+	"Area": "Jail L1",
+	"mapType": "Counter-Clockwise",
+	"notes": "From Entrance to Waypoint"
+  },
+  {
+	"Act": "1",
+	"Area": "Jail L1",
+	"mapType": "Straight",
+	"notes": "From Entrance to Next Level (Jail L2)"
+  },
+  {
+	"Act": "1",
+	"Area": "Jail L1",
+	"mapType": "Counter-Clockwise",
+	"notes": "From Waypoint to Next Level (Jail L2)"
+  },
+  {
+	"Act": "1",
+	"Area": "Jail L1",
+	"mapType": "Clockwise",
+	"notes": "From Waypoint to Previous (Barracks)"
+  },
+  {
+	"Act": "1",
+	"Area": "Jail L2",
+	"mapType": "Straight",
+	"notes": ""
+  },
+  {
+	"Act": "1",
+	"Area": "Jail L3",
+	"mapType": "Counter-Clockwise",
+	"notes": ""
+  },
+  {
+	"Act": "1",
+	"Area": "Inner Cloister",
+	"mapType": "Fixed",
+	"notes": ""
+  },
+  {
+	"Act": "1",
+	"Area": "Cathedral",
+	"mapType": "Fixed",
+	"notes": ""
+  },
+  {
+	"Act": "1",
+	"Area": "Catacombs L1",
+	"mapType": "Random",
+	"notes": ""
+  },
+  {
+	"Act": "1",
+	"Area": "Catacombs L2",
+	"mapType": "Clockwise",
+	"notes": "From Waypoint to Next Level (Catacombs L3)"
+  },
+  {
+	"Act": "1",
+	"Area": "Catacombs L3",
+	"mapType": "Random",
+	"notes": ""
+  },
+  {
+	"Act": "1",
+	"Area": "Catacombs L4",
+	"mapType": "Fixed",
+	"notes": ""
+  },
+  {
+	"Act": "2",
+	"Area": "Lut Gholein",
+	"mapType": "Alternating Fixed",
+	"notes": "Town (1 of 2 exits on North side)"
+  },
+  {
+	"Act": "2",
+	"Area": "Sewers L1",
+	"mapType": "Fixed Enough",
+	"notes": "By Ocean Entrance"
+  },
+  {
+	"Act": "2",
+	"Area": "Sewers L2",
+	"mapType": "Counter-Clockwise",
+	"notes": "From Entrance to Waypoint"
+  },
+  {
+	"Act": "2",
+	"Area": "Sewers L2",
+	"mapType": "Straight",
+	"notes": "From Entrance to Next Level (Sewers L3)"
+  },
+  {
+	"Act": "2",
+	"Area": "Sewers L2",
+	"mapType": "Counter-Clockwise",
+	"notes": "From Waypoint to Next Level (Sewers L3)"
+  },
+  {
+	"Act": "2",
+	"Area": "Sewers L2",
+	"mapType": "Clockwise",
+	"notes": "From Waypoint to Previous (Sewers L1)"
+  },
+  {
+	"Act": "2",
+	"Area": "Sewers L3",
+	"mapType": "Counter-Clockwise",
+	"notes": "to Chest/Boss: Radament"
+  },
+  {
+	"Act": "2",
+	"Area": "Rocky Waste",
+	"mapType": "Big Square",
+	"notes": ""
+  },
+  {
+	"Act": "2",
+	"Area": "Stony Tomb L1",
+	"mapType": "Counter-Clockwise",
+	"notes": ""
+  },
+  {
+	"Act": "2",
+	"Area": "Stony Tomb L2",
+	"mapType": "Counter-Clockwise",
+	"notes": "to Chest"
+  },
+  {
+	"Act": "2",
+	"Area": "Stony Tomb L2",
+	"mapType": "Straight",
+	"notes": "to Boss: Creeping Feature"
+  },
+  {
+	"Act": "2",
+	"Area": "Dry Hills",
+	"mapType": "Big Square",
+	"notes": ""
+  },
+  {
+	"Act": "2",
+	"Area": "Halls of the Dead L1",
+	"mapType": "Counter-Clockwise",
+	"notes": ""
+  },
+  {
+	"Act": "2",
+	"Area": "Halls of the Dead L2",
+	"mapType": "Straight",
+	"notes": "to Waypoint (from Entrance)"
+  },
+  {
+	"Act": "2",
+	"Area": "Halls of the Dead L2",
+	"mapType": "Counter-Clockwise",
+	"notes": "to Level 3 (from Entrance)"
+  },
+  {
+	"Act": "2",
+	"Area": "Halls of the Dead L2",
+	"mapType": "Clockwise",
+	"notes": "to Level 3 (from Waypoint)"
+  },
+  {
+	"Act": "2",
+	"Area": "Halls of the Dead L2",
+	"mapType": "Straight",
+	"notes": "to Level 1 (from Waypoint)"
+  },
+  {
+	"Act": "2",
+	"Area": "Halls of the Dead L3",
+	"mapType": "Counter-Clockwise",
+	"notes": ""
+  },
+  {
+	"Act": "2",
+	"Area": "Far Oasis",
+	"mapType": "Big Square",
+	"notes": "Boss: Beetleburst"
+  },
+  {
+	"Act": "2",
+	"Area": "Maggot Lair L1",
+	"mapType": "Clockwise",
+	"notes": ""
+  },
+  {
+	"Act": "2",
+	"Area": "Maggot Lair L2",
+	"mapType": "Clockwise",
+	"notes": ""
+  },
+  {
+	"Act": "2",
+	"Area": "Maggot Lair L3",
+	"mapType": "Straight",
+	"notes": ""
+  },
+  {
+	"Act": "2",
+	"Area": "Lost City",
+	"mapType": "Big Square",
+	"notes": ""
+  },
+  {
+	"Act": "2",
+	"Area": "Ancient Tunnels",
+	"mapType": "Counter-Clockwise",
+	"notes": ""
+  },
+  {
+	"Act": "2",
+	"Area": "Valley of the Snakes",
+	"mapType": "Fixed",
+	"notes": ""
+  },
+  {
+	"Act": "2",
+	"Area": "Claw Viper Temple L1",
+	"mapType": "Counter-Clockwise",
+	"notes": ""
+  },
+  {
+	"Act": "2",
+	"Area": "Claw Viper Temple L2",
+	"mapType": "Fixed",
+	"notes": ""
+  },
+  {
+	"Act": "2",
+	"Area": "Harem L1",
+	"mapType": "Fixed",
+	"notes": ""
+  },
+  {
+	"Act": "2",
+	"Area": "Harem L2",
+	"mapType": "Fixed Enough",
+	"notes": ""
+  },
+  {
+	"Act": "2",
+	"Area": "Palace Cellar L1",
+	"mapType": "Fixed Enough",
+	"notes": ""
+  },
+  {
+	"Act": "2",
+	"Area": "Palace Cellar L2",
+	"mapType": "Fixed Enough",
+	"notes": ""
+  },
+  {
+	"Act": "2",
+	"Area": "Palace Cellar L3",
+	"mapType": "Fixed Enough",
+	"notes": ""
+  },
+  {
+	"Act": "2",
+	"Area": "Arcane Sanctuary",
+	"mapType": "Random",
+	"notes": ""
+  },
+  {
+	"Act": "2",
+	"Area": "Canyon of the Magi",
+	"mapType": "Fixed Enough",
+	"notes": ""
+  },
+  {
+	"Act": "2",
+	"Area": "Tomb of Tal Rasha",
+	"mapType": "Counter-Clockwise",
+	"notes": "In both fake and true tombs"
+  },
+  {
+	"Act": "2",
+	"Area": "Tal Rasha's Chamber",
+	"mapType": "Fixed",
+	"notes": ""
+  },
+  {
+	"Act": "3",
+	"Area": "Kurast Docks",
+	"mapType": "Fixed",
+	"notes": "Town"
+  },
+  {
+	"Act": "3",
+	"Area": "Spider Forest",
+	"mapType": "Skinny Rectangle",
+	"notes": ""
+  },
+  {
+	"Act": "3",
+	"Area": "Spider Cavern",
+	"mapType": "Fixed Enough",
+	"notes": ""
+  },
+  {
+	"Act": "3",
+	"Area": "Arachnid Lair",
+	"mapType": "Fixed Enough",
+	"notes": ""
+  },
+  {
+	"Act": "3",
+	"Area": "Great Marsh",
+	"mapType": "Skinny Rectangle",
+	"notes": ""
+  },
+  {
+	"Act": "3",
+	"Area": "Flayer Jungle",
+	"mapType": "Skinny Rectangle",
+	"notes": ""
+  },
+  {
+	"Act": "3",
+	"Area": "Swampy Pit L1",
+	"mapType": "Counter-Clockwise",
+	"notes": ""
+  },
+  {
+	"Act": "3",
+	"Area": "Swampy Pit L2",
+	"mapType": "Counter-Clockwise",
+	"notes": ""
+  },
+  {
+	"Act": "3",
+	"Area": "Swampy Pit L3",
+	"mapType": "Alternating Fixed",
+	"notes": ""
+  },
+  {
+	"Act": "3",
+	"Area": "Flayer Dungeon L1",
+	"mapType": "Counter-Clockwise",
+	"notes": ""
+  },
+  {
+	"Act": "3",
+	"Area": "Flayer Dungeon L2",
+	"mapType": "Counter-Clockwise",
+	"notes": ""
+  },
+  {
+	"Act": "3",
+	"Area": "Flayer Dungeon L3",
+	"mapType": "Alternating Fixed",
+	"notes": ""
+  },
+  {
+	"Act": "3",
+	"Area": "Lower Kurast",
+	"mapType": "Big Square",
+	"notes": ""
+  },
+  {
+	"Act": "3",
+	"Area": "Kurast Bazaar",
+	"mapType": "Big Square",
+	"notes": ""
+  },
+  {
+	"Act": "3",
+	"Area": "Ruined Temple",
+	"mapType": "Alternating Fixed",
+	"notes": ""
+  },
+  {
+	"Act": "3",
+	"Area": "Disused Fane",
+	"mapType": "Alternating Fixed",
+	"notes": ""
+  },
+  {
+	"Act": "3",
+	"Area": "Sewers L1",
+	"mapType": "Fixed Enough?",
+	"notes": ""
+  },
+  {
+	"Act": "3",
+	"Area": "Sewers L2",
+	"mapType": "Fixed",
+	"notes": ""
+  },
+  {
+	"Act": "3",
+	"Area": "Upper Kurast",
+	"mapType": "Big Square",
+	"notes": ""
+  },
+  {
+	"Act": "3",
+	"Area": "Forgotten Temple",
+	"mapType": "Alternating Fixed",
+	"notes": ""
+  },
+  {
+	"Act": "3",
+	"Area": "Forgotten Reliquary",
+	"mapType": "Alternating Fixed",
+	"notes": ""
+  },
+  {
+	"Act": "3",
+	"Area": "Kurast Causeway",
+	"mapType": "Fixed",
+	"notes": ""
+  },
+  {
+	"Act": "3",
+	"Area": "Disused Reliquary",
+	"mapType": "Alternating Fixed",
+	"notes": ""
+  },
+  {
+	"Act": "3",
+	"Area": "Ruined Fane",
+	"mapType": "Alternating Fixed",
+	"notes": ""
+  },
+  {
+	"Act": "3",
+	"Area": "Travincal",
+	"mapType": "Fixed",
+	"notes": ""
+  },
+  {
+	"Act": "3",
+	"Area": "Durance of Hate L1",
+	"mapType": "Counter-Clockwise",
+	"notes": ""
+  },
+  {
+	"Act": "3",
+	"Area": "Durance of Hate L2",
+	"mapType": "Counter-Clockwise",
+	"notes": "From Entrance to Waypoint"
+  },
+  {
+	"Act": "3",
+	"Area": "Durance of Hate L2",
+	"mapType": "Straight",
+	"notes": "From Entrance to Next Level (Durance L3)"
+  },
+  {
+	"Act": "3",
+	"Area": "Durance of Hate L2",
+	"mapType": "Counter-Clockwise",
+	"notes": "From Waypoint to Next Level (Durance L3)"
+  },
+  {
+	"Act": "3",
+	"Area": "Durance of Hate L2",
+	"mapType": "Clockwise",
+	"notes": "From Waypoint to Previous (Durance L1)"
+  },
+  {
+	"Act": "3",
+	"Area": "Durance of Hate L3",
+	"mapType": "Fixed",
+	"notes": ""
+  },
+  {
+	"Act": "4",
+	"Area": "Pandemonium Fortress",
+	"mapType": "Fixed",
+	"notes": "Town"
+  },
+  {
+	"Act": "4",
+	"Area": "Outer Steppes",
+	"mapType": "Big Rectangle",
+	"notes": ""
+  },
+  {
+	"Act": "4",
+	"Area": "Plains of Despair",
+	"mapType": "Big Rectangle",
+	"notes": ""
+  },
+  {
+	"Act": "4",
+	"Area": "City of the Damned",
+	"mapType": "Big Rectangle",
+	"notes": ""
+  },
+  {
+	"Act": "4",
+	"Area": "River of Flame - Start",
+	"mapType": "Fixed Enough",
+	"notes": "Before the Waypoint"
+  },
+  {
+	"Act": "4",
+	"Area": "River of Flame - End",
+	"mapType": "Alternating Fixed",
+	"notes": "After the Waypoint"
+  },
+  {
+	"Act": "4",
+	"Area": "Chaos Sanctuary",
+	"mapType": "Alternating Fixed",
+	"notes": ""
+  },
+  {
+	"Act": "5",
+	"Area": "Harrogath",
+	"mapType": "Fixed",
+	"notes": "Town"
+  },
+  {
+	"Act": "5",
+	"Area": "Bloody Foothills",
+	"mapType": "Fixed",
+	"notes": ""
+  },
+  {
+	"Act": "5",
+	"Area": "Frigid Highlands",
+	"mapType": "Big Rectangle",
+	"notes": ""
+  },
+  {
+	"Act": "5",
+	"Area": "Abaddon",
+	"mapType": "Alternating Fixed",
+	"notes": ""
+  },
+  {
+	"Act": "5",
+	"Area": "Arreat Plateau",
+	"mapType": "Big Rectangle",
+	"notes": ""
+  },
+  {
+	"Act": "5",
+	"Area": "Pit of Acheron",
+	"mapType": "Alternating Fixed",
+	"notes": ""
+  },
+  {
+	"Act": "5",
+	"Area": "Crystalline Passage",
+	"mapType": "Counter-Clockwise",
+	"notes": "From Entrance to Next Level (Glacial Trail)"
+  },
+  {
+	"Act": "5",
+	"Area": "Crystalline Passage",
+	"mapType": "Straight",
+	"notes": "From Entrance to Dungeon (Frozen River)"
+  },
+  {
+	"Act": "5",
+	"Area": "Crystalline Passage",
+	"mapType": "Clockwise",
+	"notes": "From Entrance to Waypoint"
+  },
+  {
+	"Act": "5",
+	"Area": "Crystalline Passage",
+	"mapType": "Straight",
+	"notes": "From Waypoint to Next Level (Glacial Trail)"
+  },
+  {
+	"Act": "5",
+	"Area": "Crystalline Passage",
+	"mapType": "Clockwise",
+	"notes": "From Waypoint to Dungeon (Frozen River)"
+  },
+  {
+	"Act": "5",
+	"Area": "Crystalline Passage",
+	"mapType": "Counter-Clockwise",
+	"notes": "From Waypoint to Previous (Arreat Plateau)"
+  },
+  {
+	"Act": "5",
+	"Area": "Frozen River",
+	"mapType": "Alternating Fixed",
+	"notes": ""
+  },
+  {
+	"Act": "5",
+	"Area": "Glacial Trail",
+	"mapType": "Counter-Clockwise",
+	"notes": "From Entrance to Next Level (Frozen Tundra)"
+  },
+  {
+	"Act": "5",
+	"Area": "Glacial Trail",
+	"mapType": "Straight",
+	"notes": "From Entrance to Dungeon (Drifter Cavern)"
+  },
+  {
+	"Act": "5",
+	"Area": "Glacial Trail",
+	"mapType": "U-Turn (Straight)",
+	"notes": "From Entrance to Waypoint"
+  },
+  {
+	"Act": "5",
+	"Area": "Glacial Trail",
+	"mapType": "Counter-Clockwise",
+	"notes": "From Waypoint to Next Level (Frozen Tundra)"
+  },
+  {
+	"Act": "5",
+	"Area": "Glacial Trail",
+	"mapType": "Straight",
+	"notes": "From Waypoint to Dungeon (Drifter Cavern)"
+  },
+  {
+	"Act": "5",
+	"Area": "Glacial Trail",
+	"mapType": "U-Turn (Straight)",
+	"notes": "From Waypoint to Entrance"
+  },
+  {
+	"Act": "5",
+	"Area": "Drifter Cavern",
+	"mapType": "Alternating Fixed",
+	"notes": ""
+  },
+  {
+	"Act": "5",
+	"Area": "Frozen Tundra",
+	"mapType": "Big Rectangle",
+	"notes": ""
+  },
+  {
+	"Act": "5",
+	"Area": "Infernal Pit",
+	"mapType": "Alternating Fixed",
+	"notes": ""
+  },
+  {
+	"Act": "5",
+	"Area": "Ancient's Way",
+	"mapType": "Counter-Clockwise",
+	"notes": "From Entrance to Next Level (Arreat Summit)"
+  },
+  {
+	"Act": "5",
+	"Area": "Ancient's Way",
+	"mapType": "Straight",
+	"notes": "From Entrance to Dungeon (Icy Cellar)"
+  },
+  {
+	"Act": "5",
+	"Area": "Ancient's Way",
+	"mapType": "Clockwise",
+	"notes": "From Entrance to Waypoint"
+  },
+  {
+	"Act": "5",
+	"Area": "Ancient's Way",
+	"mapType": "Counter-Clockwise",
+	"notes": "From Waypoint to Previous (Frozen Tundra)"
+  },
+  {
+	"Act": "5",
+	"Area": "Ancient's Way",
+	"mapType": "Straight",
+	"notes": "From Waypoint to Next Level (Arreat Summit)"
+  },
+  {
+	"Act": "5",
+	"Area": "Ancient's Way",
+	"mapType": "Clockwise",
+	"notes": "From Waypoint to Dungeon (Icy Cellar)"
+  },
+  {
+	"Act": "5",
+	"Area": "Icy Cellar",
+	"mapType": "Alternating Fixed",
+	"notes": ""
+  },
+  {
+	"Act": "5",
+	"Area": "Arreat Summit",
+	"mapType": "Fixed",
+	"notes": ""
+  },
+  {
+	"Act": "5",
+	"Area": "Worldstone Keep L1",
+	"mapType": "Random",
+	"notes": ""
+  },
+  {
+	"Act": "5",
+	"Area": "Worldstone Keep L2",
+	"mapType": "Clockwise",
+	"notes": "From Waypoint to Next Level (Worldstone L3)"
+  },
+  {
+	"Act": "5",
+	"Area": "Worldstone Keep L3",
+	"mapType": "Random",
+	"notes": ""
+  },
+  {
+	"Act": "5",
+	"Area": "Throne Room",
+	"mapType": "Fixed",
+	"notes": ""
+  },
+  {
+	"Act": "5",
+	"Area": "Worldstone Chamber",
+	"mapType": "Fixed",
+	"notes": ""
+  },
+  {
+	"Act": "5",
+	"Area": "Nihlathak's Temple",
+	"mapType": "Fixed",
+	"notes": ""
+  },
+  {
+	"Act": "5",
+	"Area": "Halls of Anguish",
+	"mapType": "Fixed Enough",
+	"notes": ""
+  },
+  {
+	"Act": "5",
+	"Area": "Halls of Pain",
+	"mapType": "Fixed Enough",
+	"notes": ""
+  },
+  {
+	"Act": "5",
+	"Area": "Halls of Vaught",
+	"mapType": "Alternating Fixed",
+	"notes": ""
+  },
+  {
+	"Act": "5",
+	"Area": "Ubers: Forgotten Sands",
+	"mapType": "Fixed Enough",
+	"notes": ""
+  },
+  {
+	"Act": "5",
+	"Area": "Ubers: Matron's Den",
+	"mapType": "Counter-Clockwise",
+	"notes": ""
+  },
+  {
+	"Act": "5",
+	"Area": "Ubers: Furnace of Pain",
+	"mapType": "Alternating Fixed",
+	"notes": ""
+  },
+  {
+	"Act": "5",
+	"Area": "Ubers: Tristram",
+	"mapType": "Fixed",
+	"notes": ""
+  }
+];
+
+function detectDirection(row) {
+  const text = ((row.mapType || "") + " " + (row.notes || "")).toLowerCase();
+
+  if (
+	text.includes("counterclockwise") ||
+	text.includes("counter") ||
+	text.includes("anti")
+  ) {
+	return "ccw";
+  }
+
+  if (text.includes("clockwise")) {
+	return "cw";
+  }
+
+  return null;
+}
+
+function detectType(type) {
+  const t = (type || "").trim().toLowerCase();
+
+  if (t === "fixed") return "fixed";
+  if (t === "random") return "random";
+  if (t === "straight") return "straight";
+
+  return "other";
+}
+// render
+function renderTable() {
+  const act = $("#actFilter").val();
+  const search = $("#searchFilter").val().toLowerCase();
+  const hide = $("#hideFixedRandom").is(":checked");
+
+  const filtered = allData.filter(row => {
+    // Filtro por Ato
+    if (act && row.Act !== act) return false;
+
+    // Filtro por Busca
+    if (search && !row.Area.toLowerCase().includes(search)) return false;
+
+    // Filtro Ocultar Fixo/Aleatório/Grandes (Áreas onde a regra de esquerda/direita não se aplica bem)
+    if (hide) {
+      const type = (row.mapType || "").trim().toLowerCase();
+      if (
+        type === "fixed" || 
+        type === "random" || 
+        type.includes("big") || 
+        type.includes("rectangle") || 
+        type.includes("square")
+      ) {
+        return false;
+      }
+    }
+
+    return true;
+  });
+
+  const tbody = $("#mapTable tbody");
+  tbody.empty();
+
+  filtered.forEach(r => {
+    const dir = detectDirection(r);
+    const type = detectType(r.mapType);
+
+    let ccw = "";
+    let cw = "";
+    let mid = "";
+
+    // Direção com Badges
+    if (dir === "ccw") {
+      ccw = '<span class="badge badge-left">LEFT ↺</span>';
+    } else if (dir === "cw") {
+      cw = '<span class="badge badge-right">RIGHT ↻</span>';
+    }
+
+    // Tipo do meio com Badges
+    if (type === "fixed") {
+      mid = '<span class="badge badge-fixed">Fixed</span>';
+    } else if (type === "random") {
+      mid = '<span class="badge badge-random">Random</span>';
+    } else if (type === "straight") {
+      mid = '<span class="badge" style="border:1px solid #777">Straight</span>';
+    } else {
+      mid = r.mapType || "";
+    }
+
+    tbody.append(`
+      <tr>
+        <td><span style="color:var(--gold)">${r.Act}</span></td>
+        <td style="font-weight:bold">${r.Area}</td>
+        <td style="text-align:center">${ccw}</td>
+        <td>${mid}</td>
+        <td style="text-align:center">${cw}</td>
+        <td style="color:var(--text-dim); font-size:0.9rem">${r.notes || ""}</td>
+      </tr>
+    `);
+  });
+}
+
+// eventos
+$("#actFilter, #searchFilter, #hideFixedRandom").on("input change", renderTable);
+
+// inicial
+renderTable();
+
+</script>
+
+</body>
+</html>
